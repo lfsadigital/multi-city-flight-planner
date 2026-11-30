@@ -1,0 +1,21 @@
+{
+  "origin": "GIG",
+  "return_to": "GIG",
+  "candidates": ["LIS", "MAD", "BCN", "FCO", "CDG", "AMS", "BUD"],
+  "must_include": [],
+  "visit": 4,
+  "min_nights": {"default": 3, "FCO": 4},
+  "max_nights": 6,
+  "earliest_departure": "2027-03-01",
+  "latest_departure": "2027-03-12",
+  "latest_return": "2027-04-05",
+  "max_trip_days": 28,
+  "first_leg_overnight_days": 1,
+  "adults": 1,
+  "children": 0,
+  "cabin": "economy",
+  "max_stops": 1,
+  "checked_bags": 0,
+  "carry_on_bags": 0,
+  "market": "BR"
+}
