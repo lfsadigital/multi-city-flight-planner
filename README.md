@@ -15,7 +15,7 @@ It is a skill: a set of instructions (`SKILL.md`) plus a small Python script (`m
 | Who | Comfortable pasting one command in a terminal (or your agent can run code) | Anyone |
 | Prices | Real fares from the Ignav flight API, with airline, flight numbers, times and booking links | Approximate, read by the AI from Google Flights, Skyscanner, Kayak or airline sites |
 | Size | Full search: 7 candidates, 4 visits, a month-wide window | About 4 candidates and 2-3 dates per leg |
-| Cost | Free for the first 1,000 Ignav requests (a 4-of-7 search uses about 60-100), then US$2 per 1,000 | Free (uses your AI plan) |
+| Cost | Free for the first 1,000 Ignav requests (a 4-of-7 search uses about 60-100), then US$2 per 1,000 at the first paid tier | Free (uses your AI plan) |
 
 In both modes no price is ever invented. If a search fails, the result says so.
 
@@ -28,7 +28,7 @@ In both modes no price is ever invented. If a search fails, the result says so.
    - macOS / Linux: `export IGNAV_API_KEY=your_key_here`
    - Windows PowerShell: `$env:IGNAV_API_KEY="your_key_here"`
 
-Pricing (checked 29 Nov 2026, https://ignav.com/pricing): 1,000 free requests once (they do not reset monthly), then US$2 per 1,000 successful requests, billed monthly. Failed requests are not billed. No per-account rate limit (https://ignav.com/docs/faq). One "cheapest dates" request covers up to 31 departure dates. Terms: https://ignav.com/terms. Keep your key private; you are responsible for usage on it.
+Pricing (checked 28 Dec 2026, https://ignav.com/pricing): 1,000 free requests once (they do not reset monthly), then US$2 per 1,000 successful requests at the first paid tier, billed monthly. Failed requests are not billed. No per-account rate limit (https://ignav.com/docs/faq). One "cheapest dates" request covers up to 31 departure dates. Terms: https://ignav.com/terms. Keep your key private; you are responsible for usage on it.
 
 ## Run it yourself (Python 3.8+, nothing to install)
 
@@ -44,9 +44,9 @@ python3 multicity.py --origin GIG --candidates LIS,MAD,FCO,CDG,AMS --visit 3 \
   --min-nights 3 --max-nights 5 --earliest 2027-03-01 --latest 2027-03-25 --market BR
 ```
 
-Results are printed as a table and saved to `multicity-results.md`, `.json` and `.csv`. Answers are cached for 30 minutes in `multicity-cache/`, so re-running the same search is free.
+Results are printed as a table and saved to `multicity-results.md`, `.json` and `.csv`. The planner reuses searches for 30 minutes and booking links for 10 minutes in `multicity-cache/`. Use `--offline` to guarantee a run sends no requests.
 
-Useful options: `--top N` itineraries to show, `--verify N` how many to re-check flight by flight (0 = calendar only), `--links N` booking links for the top N, `--budget N` hard cap on API requests (default 300), `--offline` reuse cached answers only.
+Useful options: `--top N` itineraries to show, `--verify N` how many to re-check flight by flight (0 = calendar only), `--links N` booking links for the top N, `--budget N` hard cap on API attempts including retries (default 300), `--offline` reuse cached answers only.
 
 Edit `example-trip.json` for your trip. `min_nights` can be one number or per city (`{"default": 3, "FCO": 4}`). Set `first_leg_overnight_days` to 1 when the first flight lands the next day (e.g. Brazil to Europe).
 
