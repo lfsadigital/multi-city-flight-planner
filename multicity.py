@@ -151,13 +151,12 @@ class Ignav:
             raise RuntimeError("not in cache (offline mode)")
         if not self.key:
             raise RuntimeError("IGNAV_API_KEY is not set")
-        with self.lock:
-            if self.calls >= self.budget:
-                raise RuntimeError(f"request budget of {self.budget} reached")
-            self.calls += 1
         data = None
         for attempt in range(4):
             with self.lock:  # polite pacing across threads
+                if self.calls >= self.budget:
+                    raise RuntimeError(f"request budget of {self.budget} reached")
+                self.calls += 1
                 wait = self.last + self.min_interval - time.time()
                 if wait > 0: time.sleep(wait)
                 self.last = time.time()
@@ -411,7 +410,7 @@ def main():
     ap.add_argument("--top", type=int, default=5, help="itineraries to show (default 5)")
     ap.add_argument("--verify", type=int, default=None, help="how many top itineraries to verify with exact one-way searches (default = --top, 0 = skip)")
     ap.add_argument("--links", type=int, default=3, help="fetch booking links for the top N verified itineraries (default 3, 0 = none)")
-    ap.add_argument("--budget", type=int, default=300, help="hard cap on paid API requests this run (default 300)")
+    ap.add_argument("--budget", type=int, default=300, help="maximum API attempts including retries (default 300)")
     ap.add_argument("--workers", type=int, default=4); ap.add_argument("--interval", type=float, default=0.25, help="min seconds between requests")
     ap.add_argument("--cache-dir", default="multicity-cache"); ap.add_argument("--out", default="multicity-results", help="output file prefix")
     ap.add_argument("--dry-run", action="store_true", help="show how many requests would be made, then stop")
@@ -430,8 +429,10 @@ def main():
     print(f"Calendar requests (pairs x 31-day windows): {len(plan)}  [{pairs} pairs]")
     print(f"Exact one-way checks: up to {max_exact} (top {verify_n} x {k+1} legs, shared legs counted once)")
     print(f"Booking-link lookups: up to {min(a.links, verify_n) * (k+1)}")
-    worst = len(plan) + max_exact + min(a.links, verify_n) * (k + 1)
-    print(f"Worst case: {worst} requests (~US$ {worst*0.002:.2f} after Ignav's 1,000 free requests). Budget cap: {a.budget}")
+    cap = 0 if a.offline else max(0, a.budget)
+    planned = min(cap, len(plan) + max_exact + min(a.links, verify_n) * (k + 1))
+    print(f"Up to {planned} requests before retries (~US$ {planned*0.002:.2f} at the first paid rate). "
+          f"Attempt limit including retries: {cap}")
     if a.dry_run:
         return
     key = os.environ.get("IGNAV_API_KEY", "").strip()

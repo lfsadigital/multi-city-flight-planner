@@ -38,12 +38,12 @@ Use sensible defaults if they skip something: 1 adult, economy, max 1 stop, no c
 
 1. Write the trip to `trip.json` (format below; see `example-trip.json`).
 2. The key must come from the environment: `export IGNAV_API_KEY=...` (macOS/Linux) or `$env:IGNAV_API_KEY="..."` (PowerShell). Never print, echo, log or save the key. If the user pastes it in chat, tell them to rotate it later at https://ignav.com/dashboard.
-3. Show the cost first: `python3 multicity.py trip.json --dry-run`. Tell the user the number of requests. The first 1,000 Ignav requests are free; after that US$2 per 1,000.
+3. Show the cost first: `python3 multicity.py trip.json --dry-run`. Show the planned requests and the cap including retries. Each account gets 1,000 free requests once. The first paid tier costs US$2 per 1,000 successful requests.
 4. Run: `python3 multicity.py trip.json --top 5` (quick: `--top 3 --links 1`; detailed: `--top 10 --verify 10`).
 5. Show the markdown table it prints (also saved as `multicity-results.md/.json/.csv`). Keep the timestamp and the "Before you buy" notes.
 6. If it exits with an error (bad key, no fares, network), report the error text. Do not substitute guessed prices. Offer AI-only mode as a fallback, clearly labelled.
 
-What the script does: (1) one Ignav `cheapest-dates` call per city pair covers 31 days of lowest one-way fares; (2) a dynamic program scores every subset x order x date combination that respects min/max nights and the window; (3) the top itineraries are re-checked leg by leg with Ignav `one-way` searches (real airline, flight numbers, times, price) and re-ranked, with real nights computed from arrival dates (overnight flights included); (4) booking links for the top results. Responses are cached for 30 minutes in `multicity-cache/`, so re-runs are free.
+What the script does: (1) one Ignav `cheapest-dates` call per city pair covers 31 days of lowest one-way fares; (2) a dynamic program scores every subset x order x date combination that respects min/max nights and the window; (3) the top itineraries are re-checked leg by leg with Ignav `one-way` searches (real airline, flight numbers, times, price) and re-ranked, with real nights computed from arrival dates (overnight flights included); (4) booking links for the top results. The planner caches searches for 30 minutes and booking links for 10 minutes in `multicity-cache/`. Use `--offline` to avoid all new requests.
 
 trip.json fields: `origin`, `return_to` (optional, defaults to origin), `candidates` [IATA], `must_include` [], `visit`, `min_nights` (number or {"default":3,"FCO":4}), `max_nights`, `earliest_departure`, `latest_departure` (optional), `latest_return`, `max_trip_days` (optional), `first_leg_overnight_days` (1 for overnight long-haul first leg, else 0), `adults`, `children`, `cabin`, `max_stops`, `checked_bags`, `carry_on_bags`, `market`.
 
